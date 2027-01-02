@@ -2,22 +2,215 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
     <title>CPU 排程模擬器</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* 甘特圖容器 */
+        #gantt {
+            display: flex;
+            overflow-x: auto;
+            padding: 0 20px 28px;
+        }
+
+        /* 沒有資料時隱藏容器 */
+        #gantt:empty {
+           display: none;
+        }
+
+        /* 每一個程序的區塊 */
+        .slot {
+            position: relative;
+            flex-shrink: 0;
+            text-align: center;
+            line-height: 48px;
+            color: #172033;
+            background-color: #e2e8f0;
+            box-shadow: inset 0 0 0 1px #64748b;
+        }
+
+        /* 顯示時間刻度 */
+        .slot::before,
+        .slot:last-child::after {
+            content: attr(data-start);
+            position: absolute;
+            top: 100%;
+            left: 0;
+            transform: translateX(-50%);
+            font: 14px/24px monospace;
+        }
+
+        /* 最後一個程序的結束時間 */
+        .slot:last-child::after {
+            content: attr(data-end);
+            left: 100%;
+        }
+
+        /* 限制網頁內容寬度 */
+        body {
+            max-width: 960px;
+            margin: auto;
+            padding: 24px 16px;
+        }   
+
+        /* 小標題 */
+        h2 {
+            margin: 24px 0 12px;
+        }
+
+        /* 輸入框及按鈕共用樣式 */
+        input, button {
+            font: inherit;
+            padding: 9px 12px;
+            margin: 4px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            color: white;
+        }
+
+        /* 輸入框 */
+        input {
+            width: 90px;
+            background: #1e293b;
+            color-scheme: dark;
+        }
+
+        /* 一般按鈕 */
+        button {
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        /* 清空按鈕 */
+        #clearBtn {
+            background: #475569;
+        }
+
+        /* 比較按鈕 */
+        #compareBtn {
+            background: #0f766e;
+        }
+
+        /* 滑鼠移到按鈕上 */
+        button:hover {
+            filter: brightness(1.15);
+        }
+
+        /* 程序表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #1e293b;
+            color: #7dd3fc;
+        }
+
+        /* 排程結果 */
+        #fcfsResult {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        /* 甘特圖 */
+        #gantt {
+            text-align: left;
+        }
+
+        #gantt h3 {
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        .slot {
+            text-align: center;
+        }
+
+        /* 讓時間刻度適合深色背景 */
+        .slot::before,
+        .slot:last-child::after {
+            color: #e2e8f0;
+        }
+
+        /* 多個甘特圖排列 */
+        .compare-row {
+            display: flex;
+            width: max-content;
+            padding-bottom: 28px;
+        }
+
+    </style>
 </head>
+
 <body>
 
     <h1>CPU 排程模擬器</h1>
     <p>CPU Scheduling Simulator</p>
 
-    <h2>排程演算法</h2>
+    <h2>新增程序</h2>
 
-    <ul>
-        <li>FCFS（先到先服務）</li>
-        <li>SJF（最短工作優先）</li>
-        <li>RR（輪流排程）</li>
-    </ul>
+    <form id="cpuForm">
+
+        <label for="arrival">到達時間</label>
+        <input type="number" id="arrival"
+               min="0" step="1" value="2" required>
+
+        <br><br>
+
+        <label for="burst">執行時間</label>
+        <input type="number" id="burst"
+               min="1" step="1" value="5" required>
+
+        <br><br>
+
+        <button type="submit">加入清單</button>
+
+    </form>
+
+    <h2>程序清單</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>程序</th>
+                <th>到達時間</th>
+                <th>執行時間</th>
+            </tr>
+        </thead>
+
+        <tbody id="processRows">
+        </tbody>
+    </table>
+
+    <br>
+
+        <button type="button" id="clearBtn">清空清單</button>
+        <button type="button" id="fcfsBtn">執行 FCFS</button>
+        <button type="button" id="sjfBtn">執行 SJF</button>
+
+        <br><br>
+        <label for="quantum">時間片 (Time Quantum)</label>
+        <input type="number" id="quantum"
+            min="1" step="1" value="2" required>
+        <button type="button" id="rrBtn">執行 RR</button>
+        <button type="button" id="compareBtn">比較三種排程</button>
+        <pre id="fcfsResult" aria-live="polite"></pre>
+
+        <h2>甘特圖</h2>
+        <div id="gantt"></div>
+
+    <br>
 
     <a href="../index.html">返回首頁</a>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
