@@ -2,21 +2,232 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>頁面置換模擬器</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        main {
+            max-width: 840px;
+            margin: auto;
+        }
+
+        .card {
+            gap: 12px;
+        }
+
+        .card:hover {
+            transform: none;
+        }
+
+        input, select, button {
+            font: inherit;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        input, select  {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 420px;
+            background: #0f172a;
+            border: 1px solid #64748b;
+        }
+
+        button {
+            background: #2563eb;
+            border: none;
+            cursor: pointer;
+        }
+
+        #summary {
+            color: #e2e8f0;
+            white-space: pre-line;
+            line-height: 1.8;
+        }
+
+        .scroll {
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #475569;
+        }
+
+        th {
+            position: sticky;
+            left: 0;
+            background: #1e293b;
+        }
+
+        .hit {
+            color: #86efac;
+            background: #103d31;
+        }
+
+        .fault {
+            color: #fecaca;
+            background: #451a22;
+        }
+
+        /* 播放按鈕間距 */
+        #player button {
+            margin: 4px;
+        }
+
+        /* 無法操作的按鈕 */
+        #player button:disabled {
+            background: #475569;
+            cursor: default;
+        }
+
+        /* 置換原因提示 */
+        #reason {
+            color: #fde68a;
+            line-height: 1.7;
+        }
+
+        /* 目前執行位置的黃色外框 */
+        #trace td.current {
+            box-shadow: inset 0 0 0 2px #fbbf24;
+        }
+
+        /* 目前存取的頁面 */
+        #trace tr:first-child td.current {
+            background: #fbbf24;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        /* 演算法比較區域 */
+        #summary .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* 一般演算法卡片 */
+        .score {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            padding: 14px 8px;
+        }
+
+        /* 缺頁率文字 */
+        .score b {
+            display: block;
+            color: #7dd3fc;
+            font-size: 22px;
+        }
+
+        /* 最佳演算法卡片 */
+        .score.best {
+            background: #103d31;
+            border-color: #4ade80;
+        }
+
+        /* 最佳演算法文字 */
+        .score.best strong,
+        .score.best b {
+            color: #86efac;
+        }
+
+        /* 手機版排列 */
+        @media (max-width: 480px) {
+            #summary .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
 
-    <h1>頁面置換模擬器</h1>
-    <p>Page Replacement</p>
+    <main>
 
-    <h2>頁面置換演算法</h2>
+        <h1>頁面置換模擬器</h1>
+        <p>Page Replacement</p>
 
-    <ul>
-        <li>FIFO（先進先出）</li>
-        <li>LRU（最近最少使用）</li>
-    </ul>
+        <form id="controls" class="card" novalidate>
 
-    <a href="../index.html">返回首頁</a>
+            <label for="pages">
+                頁面序列（用空格分隔）
+            </label>
+
+            <input id="pages" value="1 2 1 3 1">
+
+            <label for="size">
+                頁框數量（1～10）
+            </label>
+
+            <input id="size" type="number"
+                   min="1" max="10" value="2">
+
+            <label for="algorithm">查看頁框變化</label>
+
+            <select id="algorithm">
+                <option value="FIFO">
+                    FIFO（先進先出）
+                </option>
+
+                <option value="LRU">
+                    LRU（最近最少使用）
+                </option>
+            </select>
+
+            <button type="submit">
+                執行模擬
+            </button>
+
+        </form>
+
+        <p id="summary" role="status">
+            按下「執行模擬」比較兩種演算法。
+        </p>
+        
+        <div id="player" hidden>
+
+            <button type="button" id="prevStep">
+                上一步
+            </button>
+
+            <button type="button" id="nextStep">
+                下一步
+            </button>
+
+            <button type="button" id="playBtn">
+                自動播放
+            </button>
+
+            <p id="reason" role="status"></p>
+
+        </div>
+
+        <div class="scroll">
+            <table id="trace"
+                   aria-label="頁框變化紀錄">
+            </table>
+        </div>
+
+        <a href="../index.html">返回首頁</a>
+
+    </main>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
